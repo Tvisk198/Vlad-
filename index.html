@@ -1,0 +1,392 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LIPSTIK | CONCEPT STORE</title>
+    <link rel="stylesheet" href="styles.css">
+    <!-- Leaflet.js Dark Cyberpunk Radar Map Assets -->
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" integrity="sha256-p4NxAoJBhIIN+hmNHrzRCf9tD/miZyoHS5obTRR9BMY=" crossorigin=""/>
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" integrity="sha256-20nQCchB9co0qIjJZRGuk2/Z9VM+kNiyxNV1lvTlZBo=" crossorigin=""></script>
+</head>
+<body>
+    <!-- Grain & Scanlines -->
+    <div class="grain-overlay"></div>
+    <div class="scanlines"></div>
+
+
+    <!-- Floating Accent Picker -->
+    <div class="accent-picker">
+        <span class="picker-title">THEME</span>
+        <div class="color-opts">
+            <button class="color-opt active" data-color="#ff003c" style="background: #ff003c;"></button>
+            <button class="color-opt" data-color="#00ff2a" style="background: #00ff2a;"></button>
+            <button class="color-opt" data-color="#ffffff" style="background: #ffffff;"></button>
+        </div>
+    </div>
+
+    <!-- Floating Terminal Trigger -->
+    <div class="terminal-trigger" id="terminal-toggle-btn">[ &gt;_ ]</div>
+
+    <!-- Header -->
+    <header class="navbar">
+        <div class="logo-container">
+            <a href="#" class="logo">LIPSTIK</a>
+        </div>
+        <nav class="nav-links">
+            <a href="#catalog" class="nav-tab">CATALOG</a>
+            <a href="#lookbook" class="nav-tab">LOOKBOOK</a>
+            <a href="#archive" class="nav-tab">ARCHIVE</a>
+            <a href="#drops" class="nav-tab">DROPS</a>
+            <a href="#chat" class="nav-tab">CHAT</a>
+        </nav>
+        <div class="header-actions">
+            <!-- Minimalist Currency Selector -->
+            <div class="currency-selector">
+                CURR: [
+                <select id="curr-select" class="curr-select">
+                    <option value="UAH">UAH</option>
+                    <option value="USD">USD</option>
+                    <option value="EUR">EUR</option>
+                </select>
+                ]
+            </div>
+            <div class="auth-trigger" id="auth-open">ACCOUNT</div>
+            <div class="cart-trigger" id="cart-open">
+                CART [<span id="cart-count">0</span>]
+            </div>
+            <div class="burger-btn" id="burger-open">
+                <div class="burger-line"></div>
+                <div class="burger-line"></div>
+                <div class="burger-line"></div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Mobile Burger Menu -->
+    <div class="burger-overlay" id="burger-menu">
+        <div class="burger-close" id="burger-close">&times;</div>
+        <div class="burger-links">
+            <a href="#catalog" class="b-link">CATALOG</a>
+            <a href="#lookbook" class="b-link">LOOKBOOK</a>
+            <a href="#archive" class="b-link">ARCHIVE</a>
+            <a href="#drops" class="b-link">DROPS</a>
+            <a href="#chat" class="b-link">CHAT</a>
+            <a href="#" class="b-link" id="burger-auth">ACCOUNT</a>
+            <a href="#" class="b-link" id="burger-cart">CART</a>
+        </div>
+    </div>
+
+    <!-- Auth Modal -->
+    <div class="modal-overlay" id="auth-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-auth">&times;</button>
+            <div class="auth-tabs">
+                <button class="auth-tab active" data-target="login">LOGIN</button>
+                <button class="auth-tab" data-target="register">REGISTER</button>
+            </div>
+            <form id="login-form" class="auth-form active">
+                <input type="text" id="login-username" placeholder="USERNAME" required>
+                <input type="password" id="login-password" placeholder="PASSWORD" required>
+                <button type="submit" class="submit-btn">ENTER</button>
+            </form>
+            <form id="register-form" class="auth-form">
+                <input type="text" id="reg-username" placeholder="USERNAME" required>
+                <input type="password" id="reg-password" placeholder="PASSWORD" required>
+                <button type="submit" class="submit-btn">CREATE</button>
+            </form>
+            <div id="user-info" class="auth-form" style="display: none;">
+                <h3 id="current-user-name"></h3>
+                <button id="logout-btn" class="submit-btn">LOGOUT</button>
+                <button id="admin-panel-btn" class="submit-btn" style="display: none; margin-top: 10px; background: var(--accent-color);">ADMIN PANEL</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Admin Dashboard Modal -->
+    <div class="modal-overlay" id="admin-modal">
+        <div class="modal-content admin-content">
+            <button class="close-modal" id="close-admin">&times;</button>
+            <h2>ADMIN DASHBOARD</h2>
+            
+            <div class="admin-sections">
+                <div class="admin-section">
+                    <h3>ADD PRODUCT</h3>
+                    <form id="add-product-form">
+                        <input type="text" id="prod-name" placeholder="PRODUCT NAME" required>
+                        <input type="number" id="prod-price" placeholder="PRICE (UAH)" required>
+                        <input type="text" id="prod-category" placeholder="CATEGORY (outerwear/tops/accessories)" required>
+                        <input type="url" id="prod-img1" placeholder="IMAGE URL 1 (FRONT)" required>
+                        <input type="url" id="prod-img2" placeholder="IMAGE URL 2 (BACK)" required>
+                        <button type="submit" class="submit-btn">ADD TO CATALOG</button>
+                    </form>
+                </div>
+                <div class="admin-section">
+                    <h3>SUBSCRIBED FOR DROPS</h3>
+                    <div class="data-table-container">
+                        <table id="subscribers-table">
+                            <thead><tr><th>EMAIL</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="admin-section">
+                    <h3>USERS</h3>
+                    <div class="data-table-container">
+                        <table id="users-table">
+                            <thead><tr><th>USERNAME</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+                <div class="admin-section">
+                    <h3>ORDERS</h3>
+                    <div class="data-table-container">
+                        <table id="orders-table">
+                            <thead><tr><th>USER</th><th>ITEMS</th><th>TOTAL</th><th>ADDRESS</th></tr></thead>
+                            <tbody></tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Sidebar Cart -->
+    <div class="cart-sidebar" id="cart-sidebar">
+        <div class="cart-header">
+            <h2>YOUR CART</h2>
+            <button class="close-cart" id="cart-close">&times;</button>
+        </div>
+        <div class="cart-items" id="cart-items">
+            <!-- Items will be injected here -->
+        </div>
+        <div class="cart-footer">
+            <div class="cart-total">TOTAL: <span id="total-price">0</span> UAH</div>
+            <button class="checkout-btn" id="checkout-btn">CHECKOUT</button>
+        </div>
+    </div>
+    <div class="cart-overlay" id="cart-overlay"></div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="hero-bg">
+            <img src="https://i.pinimg.com/736x/71/13/68/7113687cb9db0078caf17a5244e23dfe.jpg" alt="Lipstik Hero">
+        </div>
+        <div class="hero-content">
+            <h1 class="glitch" data-text="LIPSTIK">LIPSTIK</h1>
+            <p class="subtitle">OPIUM // HELL ERA // 2026</p>
+            <a href="#catalog" class="cta-btn">ENTER ARCHIVE</a>
+        </div>
+    </section>
+
+    <!-- Catalog Section -->
+    <section class="catalog" id="catalog">
+        <div class="section-header">
+            <h2>NEW ARRIVALS</h2>
+            <p>001_DROP_DEMONIC</p>
+            <div class="category-filters">
+                <button class="filter-btn active" data-category="all">ALL</button>
+                <button class="filter-btn" data-category="outerwear">OUTERWEAR</button>
+                <button class="filter-btn" data-category="tops">TOPS</button>
+                <button class="filter-btn" data-category="accessories">ACCESSORIES</button>
+            </div>
+        </div>
+        <div class="product-grid" id="product-grid">
+            <!-- Products injected by JS -->
+        </div>
+    </section>
+
+    <!-- Lookbook Section -->
+    <section class="lookbook-section" id="lookbook">
+        <div class="section-header">
+            <h2>LOOKBOOK</h2>
+            <p>SEASON 01 // VISUAL REPRESENTATION</p>
+        </div>
+        <div class="lookbook-carousel">
+            <div class="lookbook-slide active">
+                <img src="https://i.pinimg.com/736x/05/41/4b/05414b73c182d20679329c1a9edf2fd2.jpg" alt="Lookbook 1">
+                <div class="slide-caption">01 // THE ECLIPSE SILHOUETTE</div>
+            </div>
+            <div class="lookbook-slide">
+                <img src="https://i.pinimg.com/736x/cb/e6/d5/cbe6d52bf48a385187443ceb68b3120b.jpg" alt="Lookbook 2">
+                <div class="slide-caption">02 // DESTRUCTURED OPULENCE</div>
+            </div>
+            <div class="lookbook-slide">
+                <img src="https://i.pinimg.com/736x/71/13/68/7113687cb9db0078caf17a5244e23dfe.jpg" alt="Lookbook 3">
+                <div class="slide-caption">03 // INDUSTRIAL NOISE</div>
+            </div>
+            <button class="carousel-nav prev" id="lookbook-prev">&#8592;</button>
+            <button class="carousel-nav next" id="lookbook-next">&#8594;</button>
+        </div>
+    </section>
+
+    <!-- Archive Section -->
+    <section class="archive-section" id="archive">
+        <div class="section-header">
+            <h2>THE ARCHIVE</h2>
+            <p>SOLD OUT // PIECES OF PAST EDITIONS</p>
+        </div>
+        <div class="archive-grid">
+            <div class="archive-card">
+                <img src="https://i.pinimg.com/736x/fd/51/1f/fd511f6b1fc83d6d251cdf2374319431.jpg" alt="Archive 1">
+                <div class="archive-badge">SOLD OUT</div>
+                <div class="archive-info">
+                    <h4>LIPSTIK "VAMP" CHOKER</h4>
+                    <p>EDITION 00 - 2025</p>
+                </div>
+            </div>
+            <div class="archive-card">
+                <img src="https://i.pinimg.com/736x/e8/1f/bc/e81fbc74d5a1b2ae49f04056af169476.jpg" alt="Archive 2">
+                <div class="archive-badge">SOLD OUT</div>
+                <div class="archive-info">
+                    <h4>9MICE STOMP BOOTS</h4>
+                    <p>EDITION 00 - 2025</p>
+                </div>
+            </div>
+            <div class="archive-card">
+                <img src="https://i.pinimg.com/736x/d2/39/82/d239826c5abd4ff239a270655fba9f76.jpg" alt="Archive 3">
+                <div class="archive-badge">SOLD OUT</div>
+                <div class="archive-info">
+                    <h4>KAI ANARCHY HOODIE</h4>
+                    <p>EDITION 00 - 2025</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Next Drop Countdown Section -->
+    <section class="drops-section" id="drops">
+        <div class="countdown-container">
+            <h3>NEXT DROP IN</h3>
+            <div class="countdown-timer">
+                <div class="timer-segment">
+                    <span id="days">00</span>
+                    <label>DAYS</label>
+                </div>
+                <div class="timer-segment">
+                    <span id="hours">00</span>
+                    <label>HOURS</label>
+                </div>
+                <div class="timer-segment">
+                    <span id="minutes">00</span>
+                    <label>MINUTES</label>
+                </div>
+                <div class="timer-segment">
+                    <span id="seconds">00</span>
+                    <label>SECONDS</label>
+                </div>
+            </div>
+            <div class="drops-signup">
+                <input type="email" placeholder="ENTER EMAIL FOR EARLY ACCESS" id="drop-signup-email">
+                <button id="drop-signup-btn">GET ACCESS</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Chat / Underground Feed Section -->
+    <section class="chat-section" id="chat">
+        <div class="section-header">
+            <h2>UNDERGROUND CHAT</h2>
+            <p>LIPSTIK PUBLIC CHAT ROOM</p>
+        </div>
+        <div class="chat-wrapper">
+            <div class="chat-box" id="chat-box">
+                <!-- Chat messages injected by JS -->
+            </div>
+            <div class="chat-input-area">
+                <input type="text" id="chat-msg-input" placeholder="WRITE SOMETHING TO THE VOID...">
+                <button id="chat-send-btn">SEND</button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="footer-content">
+            <div class="footer-brand">
+                <h2>LIPSTIK</h2>
+                <p>OPIUM & GOTHIC CYBERPUNK SYNDICATE.</p>
+            </div>
+            <div class="footer-links">
+                <a href="#">INSTAGRAM</a>
+                <a href="#">TELEGRAM</a>
+                <a href="#">SOUNDCLOUD</a>
+            </div>
+            <div class="footer-subscribe">
+                <p>SUBSCRIBE FOR DROPS</p>
+                <div class="subscribe-form">
+                    <input type="email" placeholder="YOUR EMAIL...">
+                    <button>SUBMIT</button>
+                </div>
+            </div>
+        </div>
+        <div class="footer-bottom">
+            <p>&copy; 2026 LIPSTIK CLO. ALL RIGHTS RESERVED.</p>
+        </div>
+    </footer>
+
+    <!-- Secure Payment Gateway Modal -->
+    <div class="modal-overlay" id="gateway-modal">
+        <div class="modal-content gateway-content">
+            <button class="close-modal" id="close-gateway">&times;</button>
+            
+            <!-- Connection redirect simulation screen -->
+            <div class="gateway-connecting" id="gateway-connecting">
+                <div class="glitch-text" data-text="LIPSTIK SECURE GATEWAY">LIPSTIK SECURE GATEWAY</div>
+                <div class="connecting-loader">
+                    <div class="connecting-bar"></div>
+                </div>
+                <p class="connecting-status">CONNECTING TO SECURE SERVER...</p>
+            </div>
+            
+            <!-- Payment form and interactive map radar -->
+            <div class="gateway-form-wrap" id="gateway-form-wrap" style="display: none;">
+                <h2>LIPSTIK SECURE GATEWAY // SECURE CHECKOUT</h2>
+                <div class="gateway-sections">
+                    <div class="gateway-section">
+                        <h3>1. CARD METHOD</h3>
+                        <div class="payment-inputs">
+                            <input type="text" id="card-num" placeholder="CARD NUMBER" maxlength="19" required>
+                            <div class="card-row">
+                                <input type="text" id="card-expiry" placeholder="MM/YY" maxlength="5" required>
+                                <input type="text" id="card-cvv" placeholder="CVV" maxlength="3" required>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="gateway-section">
+                        <h3>2. DELIVERY RADAR</h3>
+                        <p class="map-hint">SELECT SECTOR VECTOR OR ENTER COORDINATES:</p>
+                        <input type="text" id="delivery-address" placeholder="TARGET DELIVERY VECTOR ADDRESS" required>
+                        <div id="map-container"></div>
+                    </div>
+                </div>
+                <div class="gateway-actions">
+                    <button class="submit-btn" id="confirm-payment-btn">CONFIRM PAYMENT [<span id="payment-amount-display">0 UAH</span>]</button>
+                    <button class="submit-btn cancel-btn" id="cancel-payment-btn">CANCEL</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Terminal Sidebar -->
+    <div class="terminal-sidebar" id="terminal-sidebar">
+        <div class="terminal-header">
+            <span class="terminal-title">LIPSTIK VOID TERMINAL v1.0.3</span>
+            <button class="close-terminal" id="terminal-close">&times;</button>
+        </div>
+        <div class="terminal-body">
+            <div class="terminal-output" id="terminal-output">
+                <div>SYSTEM LOG: INITIALIZED SUCCESS.</div>
+                <div>TYPE 'help' FOR LIST OF SYSTEM FUNCTIONS.</div>
+            </div>
+            <div class="terminal-input-line">
+                <span class="terminal-prompt">&gt;_</span>
+                <input type="text" id="terminal-input" autocomplete="off" spellcheck="false" placeholder="awaiting entry...">
+            </div>
+        </div>
+    </div>
+
+    <script src="script.js?v=1.0.4"></script>
+</body>
+</html>
